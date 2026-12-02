@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>モラハラ診断</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、落ち着いて、責めない。診断というより「立ち止まって確かめる」場所
+   IDEA: 保健室に置いてある、一枚ずつめくるセルフチェックカード
+   PICTURE: 質問カードそのもの。進捗は小さな丸の列、結果は温度計のようなメーター
+   COLOUR and TYPE: 温かい白地＋くすんだローズの帯、深いティールを一点の強調に / Zen Maru Gothic + Noto Sans JP
+   LAYOUT: 一列。上にタイトル帯、その下にカード。スマホ優先で幅は最大680px */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7f4,#1a1517);--field:light-dark(#f2dbd2,#33252a);--card:light-dark(#ffffff,#251d20);
+--ink:light-dark(#2b2226,#f3ebe8);--sub:light-dark(#6d5e63,#bba9ae);--line:light-dark(#e8d9d3,#43353a);
+--acc:light-dark(#1f6f78,#5cc2cb);--accInk:light-dark(#ffffff,#0e2a2d);--soft:light-dark(#e3f0f1,#16353a);
+--l1:light-dark(#5a9a6e,#7cc493);--l2:light-dark(#d39a2c,#e9b850);--l3:light-dark(#d06a3a,#ee8a5a);--l4:light-dark(#b8343a,#f06a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.q{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;font-weight:700;text-wrap:balance;margin:0}
+.top{background:var(--field);padding:clamp(28px,5vw,56px) max(5vw,16px) clamp(64px,9vw,96px)}
+.wrap{max-width:680px;margin:0 auto}
+.top h1{font-size:clamp(32px,6vw,46px);line-height:1.15}
+.top p{margin:10px 0 0;color:var(--sub);max-width:34em}
+main{padding:0 max(5vw,16px) 48px;margin-top:clamp(-72px,-7vw,-48px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 18px 40px -24px rgba(60,30,40,.35)}
+.card+.card{margin-top:18px}
+h2{font-size:24px;line-height:1.3;margin-bottom:6px}
+.lead{color:var(--sub);margin:0 0 18px}
+.modes{display:grid;gap:12px}
+.mode{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-align:left;width:100%;padding:16px;border:2px solid var(--line);border-radius:16px;background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.mode:hover,.mode:focus-visible{border-color:var(--acc);outline:none;background:var(--soft)}
+.mode b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-size:18px}
+.mode span{color:var(--sub);font-size:14px}
+.ico{width:52px;height:52px;border-radius:50%;background:var(--field);display:grid;place-items:center}
+.note{font-size:13px;color:var(--sub);margin:16px 0 0}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);transition:background .3s}
+.dots i.on{background:var(--acc)}.dots i.now{background:var(--acc);box-shadow:0 0 0 4px var(--soft)}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:6px}
+.q{font-size:clamp(20px,4vw,24px);line-height:1.45;margin-bottom:20px}
+.opts{display:grid;gap:10px}
+.opt{width:100%;text-align:left;padding:14px 16px;min-height:52px;border:2px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;cursor:pointer;display:flex;gap:12px;align-items:center}
+.opt:hover,.opt:focus-visible{border-color:var(--acc);outline:none}
+.opt.sel{border-color:var(--acc);background:var(--soft)}
+.opt em{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--sub)}
+.opt.sel em{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{min-height:44px;padding:10px 20px;border-radius:999px;border:2px solid var(--acc);background:var(--acc);color:var(--accInk);font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default}
+.lv{display:inline-block;padding:4px 14px;border-radius:999px;color:#fff;font-weight:700;font-size:14px;margin-bottom:10px}
+.score{font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(40px,10vw,56px);line-height:1;font-weight:700}
+.score small{font-size:18px;color:var(--sub);font-weight:500}
+.meter{height:14px;border-radius:999px;background:linear-gradient(90deg,var(--l1),var(--l2),var(--l3),var(--l4));position:relative;margin:18px 0 6px}
+.meter i{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--card);border:4px solid var(--ink);transform:translate(-50%,-50%);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.res p{margin:14px 0 0}
+.cats{display:grid;gap:12px;margin-top:8px}
+.cat .row{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.cat .row b{font-weight:500}.cat .row span{white-space:nowrap;color:var(--sub)}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:999px;transition:width .9s}
+ul.tips{padding-left:1.2em;margin:8px 0 0}ul.tips li{margin:6px 0}
+.help{display:grid;gap:10px;margin-top:10px}
+.help div{padding:12px 14px;border-radius:12px;background:var(--soft)}
+.help b{display:block}.help span{font-size:14px;color:var(--sub)}
+.help .num{font-family:"Zen Maru Gothic",sans-serif;font-size:20px;color:var(--acc);white-space:nowrap}
+h3{font-size:18px;margin-top:4px}
+.type{border-radius:18px;background:var(--field);padding:18px 20px;margin-top:4px}
+.type small{color:var(--sub);font-size:13px}
+.type h3{font-size:clamp(22px,5vw,28px);margin:2px 0 6px}
+.type p{margin:6px 0 0}
+.radar{display:block;width:100%;max-width:340px;height:auto;margin:6px auto 0}
+.radar text{font:13px "Noto Sans JP",sans-serif;fill:var(--ink)}
+.radar .g{fill:none;stroke:var(--line)}
+.radar .p{fill:color-mix(in srgb,var(--acc) 28%,transparent);stroke:var(--acc);stroke-width:2.5}
+.warn{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--l2) 18%,transparent);font-size:14px}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>モラハラ診断</h1>
+<p>日常編・恋人編の2つから選べる、モラハラ度とタイプの診断。5つの側面から細かく判定します。全33問・約6分。</p>
+</div></header>
+
+<main><div class="wrap" id="app"></div></main>
+
+<script>
+{
+const F=['まったくない','たまにある','よくある','いつもそう'];
+const AX={
+ w:{n:'言葉のきつさ',t:'毒舌タイプ',d:'思ったことが、そのまま強い言葉になって出やすいタイプ。本人は「正直なだけ」でも、相手の心にはしっかり刺さっています。',a:'言う前に「これ、人格じゃなくて行動の話になってる？」と一度確かめてみて。'},
+ s:{n:'無視・不機嫌',t:'不機嫌アピールタイプ',d:'言葉にする代わりに、沈黙やため息、そっけない態度で気持ちを分からせようとするタイプ。相手は理由が分からず、ずっと気をつかうことになります。',a:'「いまちょっと怒ってる。落ち着いたら話したい」と言葉にするだけで、空気はかなり変わります。'},
+ b:{n:'束縛・監視',t:'束縛タイプ',d:'相手が何をしているか分からないと不安になり、確認したくなるタイプ。愛情や心配のつもりでも、相手には「信用されていない」と伝わりがちです。',a:'不安になったら、確かめる前に「自分は何が怖いんだろう」と考えてみて。'},
+ c:{n:'支配・コントロール',t:'仕切りたがりタイプ',d:'予定も選択も、できれば自分の思い通りに進めたいタイプ。リーダーシップがある反面、相手が意見を言いにくくなっているかも。',a:'何かを決める前に「どうしたい？」と一回聞く習慣を。'},
+ j:{n:'自己正当化',t:'正論おしつけタイプ',d:'「自分は間違っていない」という気持ちが強く、謝るのが苦手なタイプ。正しさで勝っても、関係では負けていることがあります。',a:'どちらが正しいかより「相手はどう感じたか」を先に聞いてみて。'}
+};
+const K=Object.keys(AX);
+// 各側面：場面の質問と直接の質問を交互に。選択肢なし＝頻度4択
+const Q={
+ w:[
+  [{d:'友達が待ち合わせに30分遅れてきた。最初のひと言は？',r:'恋人がデートの待ち合わせに30分遅れてきた。最初のひと言は？'},[['「遅いよ〜」',1],['「いつもそうだよね。ほんと常識ないわ」',3],['「大丈夫？何かあった？」',0],['「は？30分も？」',2]]],
+  ['イライラすると、相手の人格や能力を否定するようなことを言ってしまう'],
+  ['相手が作ったものを見せてきた。正直いまいちだった。',[['「ここがダメ、あとここも」',2],['「ここの色いいね！」',0],['「小学生が作ったみたい」',3],['「うーん、まあいいんじゃない」',1]]],
+  ['冗談のつもりで、相手を人前でいじったりばかにしたりする'],
+  ['SNSで気に入らない意見を見かけた。',[['心の中でツッコむ',1],['本人に強めの言葉で返信する',3],['そっと閉じる',0],['友達に「これひどくない？」と送る',2]]],
+  ['相手のミスや欠点を、つい強い言葉で指摘してしまう']],
+ s:[
+  ['言い争いのあと、あなたがよくとる行動は？',[['相手が話しかけてくるまで待つ',1],['相手が謝るまで無視し続ける',3],['落ち着いたら自分から話しかける',0],['不機嫌な態度で分からせる',2]]],
+  ['腹が立つと、わざと相手を無視することがある'],
+  [{d:'家族や友達に、作った料理を「ちょっとしょっぱいね」と言われた。',r:'恋人に、作った料理を「ちょっとしょっぱいね」と言われた。'},[['急に口数が減る',2],['「次は薄めにするね」',0],['その日はもう口をきかない',3],['「そう？」とだけ返す',1]]],
+  ['不機嫌な態度を見せて、相手に察してもらおうとする'],
+  ['頼んでいたことを、相手が忘れていた。',[['「もう〜」と軽く言う',1],['相手が気づくまで冷たい態度をとる',3],['「じゃあ今やろっか」',0],['黙って自分でやり、不機嫌オーラを出す',2]]],
+  ['ため息や舌打ち、物音などでイライラを表すことがある']],
+ b:[
+  [{d:'仲のいい友達が、あなたの知らない人たちと楽しそうに遊びに行った。',r:'恋人が、あなたの知らない人と二人で出かけた。'},[['誰と行ったのか少し気になる',1],['次からは行く前に自分の許可を取ってほしい',3],['楽しんできたならよかった',0],['帰ってきたら細かく聞き出す',2]]],
+  ['相手のスマホや予定を確認しないと落ち着かない'],
+  ['相手のスマホに通知が来た。画面が見えそう。',[['「誰から？」と聞く',2],['見ない',0],['あとで中身をこっそり確認したくなる',3],['ちらっと見えたら見る',1]]],
+  ['相手が誰と連絡をとっているか、気になって聞いてしまう'],
+  [{d:'友達を遊びに誘ったら「今日は一人で過ごしたい」と断られた。',r:'恋人が「今日は一人で過ごしたい」と言った。'},[['ちょっとさみしい',1],['本当に一人なのか確かめたくなる',3],['「ゆっくりしてね」',0],['「何かあったの？」と何度も聞く',2]]],
+  ['返信が遅いと、何をしていたのか問いつめたくなる']],
+ c:[
+  [{d:'友達やグループの中で、あなたの理想の関係に近いのは？',r:'恋人との理想の関係に近いのは？'},[['だいたい自分がリードする',1],['自分の言うことを相手が聞くのが当然',3],['お互い対等に何でも言い合える',0],['相手が自分に合わせてくれる',2]]],
+  ['相手のお金の使い方や服装などに口を出したくなる'],
+  ['あなたが反対していた髪型に、相手がしてきた。',[['「なんで相談しなかったの」',2],['「似合ってるね」',0],['元に戻すまで不満を言い続ける',3],['「前のほうがよかったかも」と軽く言う',1]]],
+  ['何をするか、どこに行くかは自分が決めたい'],
+  [{d:'みんなで遊びに行く場所を決めることになった。',r:'デートの行き先を決めることになった。'},{d:[['案を出して多数決にする',1],['自分の案にならないなら行かない',3],['みんなの意見を聞いて決める',0],['自分の行きたい所にうまく誘導する',2]],r:[['候補を出して相手に選んでもらう',1],['自分の案にならないなら行かない',3],['相手の行きたい所も聞いて一緒に決める',0],['自分の行きたい所にうまく誘導する',2]]}],
+  ['相手が自分の言う通りにしないとイライラする']],
+ j:[
+  ['人から「言い方きついね」と言われたら？',[['正しいことを言っているだけだと思う',2],['気をつけようと思う',0],['相手が弱すぎるだけだと思う',3],['そうかな？と少し考える',1]]],
+  ['けんかになると「悪いのは相手のほうだ」と考える'],
+  ['自分のせいで、約束の時間に遅れてしまった。',[['謝りつつ、言い訳もする',1],['「そもそもこの時間に決めたのが悪い」',3],['素直に謝る',0],['「道が混んでたから」と自分のせいにしない',2]]],
+  ['自分から謝るのは負けた気がする'],
+  [{d:'グループで出した自分の案が却下された。',r:'考えたデートプランを、恋人に「別のがいいな」と言われた。'},{d:[['ちょっと悔しい',1],['反対した人のせいでつまらなくなったと思う',3],['他の案のほうがいいなら仕方ない',0],['自分の案のよさが分かっていない人たちだ',2]],r:[['ちょっと悔しい',1],['「せっかく考えたのに」と相手を責める',3],['「じゃあそっちにしよう」',0],['自分の案のよさを分かってないなと思う',2]]}],
+  ['自分が怒るのは、相手が怒らせるようなことをするからだと思う']]
+};
+// 本音チェック（点数に入れない）
+const L=[
+ ['これまでに、誰かにイラッとしたことは？',[['ときどきある',0],['一度もない',1],['よくある',0],['めったにない',0]]],
+ ['誰かの陰口を言ったことは？',[['何回かある',0],['あまりない',0],['一度もない',1],['けっこうある',0]]],
+ ['約束をうっかり忘れたことは？',[['一度もない',1],['たまにある',0],['何回かある',0],['よくある',0]]]
+];
+const QS=[];
+for(let i=0;i<6;i++)K.forEach(k=>QS.push({k,q:Q[k][i]}));
+[[7,0],[19,1],[31,2]].forEach(([p,i])=>QS.splice(p,0,{k:'L',q:L[i]}));
+let mode='d';
+const tx=v=>v&&v.d!==undefined?v[mode]:v;
+const opts=q=>tx(q[1])||F.map((t,i)=>[t,i]);
+const MN={d:'日常',r:'恋人'};
+const LV=[
+ {max:15,name:'おだやか',c:'--l1',msg:'モラハラとはほぼ無縁。相手の気持ちを自然に考えられています。'},
+ {max:30,name:'ほぼ心配なし',c:'--l1',msg:'基本的には大丈夫。疲れているときやイライラしたときだけ、少し気をつけて。'},
+ {max:45,name:'ちょっとモラハラ気質',c:'--l2',msg:'場面によって、相手を傷つける言動が出やすいかも。下のタイプを見て、自分のクセを知っておきましょう。'},
+ {max:60,name:'モラハラ予備軍',c:'--l3',msg:'気づかないうちに、相手を追いつめている可能性があります。特に高かった側面を意識してみて。'},
+ {max:100,name:'モラハラ度 高め',c:'--l4',msg:'モラハラ気質がかなり強く出ています。周りの人が言いたいことを我慢していないか、ふり返ってみましょう。'}];
+const app=document.getElementById('app');
+let ans=[],cur=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icoH='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>';
+const ico='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+
+function start(){
+ app.innerHTML=`<section class="card">
+  <h2>あなたのモラハラ度は？</h2>
+  <p class="lead">どちらの関係で診断しますか？ 全${QS.length}問・4択・約6分。直感で正直に答えてください。</p>
+  <div class="modes">
+   <button class="mode" data-m="d"><div class="ico">${ico}</div><div><b>日常編</b><span>友達・家族・学校・バイト先などの人間関係</span></div></button>
+   <button class="mode" data-m="r"><div class="ico">${icoH}</div><div><b>恋人編</b><span>恋人（いまの恋人や、過去の恋人）との関係</span></div></button>
+  </div>
+  <p class="note">遊び感覚のセルフチェックです。回答はどこにも送信されません。</p>
+ </section>`;
+ app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;ans=Array(QS.length).fill(null);cur=0;question()});
+}
+
+function question(){
+ const it=QS[cur],q=it.q,n=QS.length,o=opts(q);
+ app.innerHTML=`<section class="card">
+  <div class="meta"><span>${MN[mode]}編・${q[1]?'こんなとき、どうする？':'どのくらい当てはまる？'}</span><span>${cur+1} / ${n}</span></div>
+  <div class="bar" style="margin-bottom:18px"><i style="width:${Math.round(cur/n*100)}%"></i></div>
+  <p class="q">${esc(tx(q[0]))}</p>
+  <div class="opts">${o.map((x,i)=>`<button class="opt ${ans[cur]===i?'sel':''}" data-v="${i}"><em>${'ABCD'[i]}</em>${esc(x[0])}</button>`).join('')}</div>
+  <div class="nav">
+   <button class="btn ghost" id="back">${cur===0?'最初に戻る':'前の質問'}</button>
+   ${ans[cur]!==null?`<button class="btn" id="next">${cur===n-1?'結果を見る':'次へ'}</button>`:''}
+  </div>
+ </section>`;
+ const go=()=>{cur<n-1?(cur++,question()):result()};
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  ans[cur]=+b.dataset.v;
+  app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));
+  setTimeout(go,240);
+ });
+ document.getElementById('back').onclick=()=>{cur===0?start():(cur--,question())};
+ const nx=document.getElementById('next');if(nx)nx.onclick=go;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function radar(vals){
+ const cx=170,cy=150,R=95,n=K.length;
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ const poly=f=>K.map((_,i)=>pt(i,f(i)).map(v=>v.toFixed(1)).join(',')).join(' ');
+ let g=[.25,.5,.75,1].map(t=>`<polygon class="g" points="${poly(()=>R*t)}"/>`).join('');
+ g+=K.map((_,i)=>{const[x,y]=pt(i,R);return`<line class="g" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`}).join('');
+ g+=`<polygon class="p" points="${poly(i=>Math.max(R*vals[i]/100,3))}"/>`;
+ g+=K.map((k,i)=>{const[x,y]=pt(i,R+22);const anc=Math.abs(x-cx)<5?'middle':x>cx?'start':'end';return`<text x="${x}" y="${y+4}" text-anchor="${anc}">${AX[k].n}</text>`}).join('');
+ return`<svg class="radar" viewBox="0 0 340 290" role="img" aria-label="5つの側面のレーダーチャート">${g}</svg>`;
+}
+
+function result(){
+ const sum={},mx={};let lie=0;
+ K.forEach(k=>{sum[k]=0;mx[k]=0});
+ QS.forEach((it,i)=>{const v=opts(it.q)[ans[i]][1];if(it.k==='L')lie+=v;else{sum[it.k]+=v;mx[it.k]+=3}});
+ const ax=K.map(k=>Math.round(sum[k]/mx[k]*100));
+ const total=Math.round(K.reduce((a,k)=>a+sum[k],0)/K.reduce((a,k)=>a+mx[k],0)*100);
+ const Lv=LV.find(l=>total<=l.max);
+ const order=K.map((k,i)=>({k,v:ax[i]})).sort((a,b)=>b.v-a.v);
+ const top=order[0],sec=order[1];
+ const calm=total<=15||top.v<25;
+ const T=calm?{t:'おだやかタイプ',d:'どの側面も低く、相手と対等に向き合えるタイプ。意見がぶつかっても、言葉で落ち着いて話し合えています。',a:'そのままで大丈夫。周りに困っている人がいたら、話を聞いてあげて。'}:AX[top.k];
+ const subLine=!calm&&sec.v>=40&&top.v-sec.v<=15?`<p><b>${esc(AX[sec.k].t)}</b>の傾向も強めです。</p>`:'';
+ const share=`モラハラ診断（${MN[mode]}編）モラハラ度 ${total}%｜${T.t}`;
+ app.innerHTML=`<section class="card res">
+  <p class="lead" style="margin:0 0 4px">${MN[mode]}編・あなたのモラハラ度は…</p>
+  <div class="score">${total}<small> %</small></div>
+  <span class="lv" style="background:var(${Lv.c});margin-top:12px">${Lv.name}</span>
+  <div class="meter"><i style="left:0%"></i></div>
+  <div class="scale"><span>0%</span><span>100%</span></div>
+  <p>${Lv.msg}</p>
+  ${lie>=2?'<p class="warn">「一度もない」が多めでした。少しいい人に答えすぎているかも？ 実際のモラハラ度は、もう少し高い可能性があります。</p>':''}
+ </section>
+ <section class="card">
+  <div class="type"><small>あなたのタイプ</small><h3>${esc(T.t)}</h3><p>${T.d}</p>${subLine}<p class="note" style="margin-top:10px">ひと言アドバイス：${T.a}</p></div>
+ </section>
+ <section class="card">
+  <h3>5つの側面</h3>
+  ${radar(ax)}
+  <div class="cats" style="margin-top:12px">${order.map(o=>`<div class="cat"><div class="row"><b>${esc(AX[o.k].n)}</b><span>${o.v}%</span></div><div class="bar"><i style="width:0%" data-w="${o.v}"></i></div></div>`).join('')}</div>
+  <div class="nav"><button class="btn ghost" id="again">もう一度やる</button><button class="btn" id="copy">結果をコピー</button></div>
+ </section>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  app.querySelector('.meter i').style.left=total+'%';
+  app.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%');
+ }));
+ document.getElementById('again').onclick=start;
+ const cp=document.getElementById('copy');
+ cp.onclick=async()=>{try{await navigator.clipboard.writeText(share);cp.textContent='コピーしました'}catch(e){cp.textContent=share}};
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+start();
+}
+</script>
+</body>
+</html>
