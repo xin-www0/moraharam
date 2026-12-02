@@ -219,11 +219,13 @@ function result(){
  K.forEach(k=>{sum[k]=0;mx[k]=0});
  QS.forEach((it,i)=>{const v=opts(it.q)[ans[i]][1];if(it.k==='L')lie+=v;else{sum[it.k]+=v;mx[it.k]+=3}});
  const ax=K.map(k=>Math.round(sum[k]/mx[k]*100));
- const total=Math.round(K.reduce((a,k)=>a+sum[k],0)/K.reduce((a,k)=>a+mx[k],0)*100);
+ // 側面ごとの％を先に出し、いちばん強い側面を重く見る（偏ったモラハラも見逃さない）
+ const mean=ax.reduce((a,b)=>a+b,0)/ax.length;
+ const total=Math.round(0.65*Math.max(...ax)+0.35*mean);
  const Lv=LV.find(l=>total<=l.max);
  const order=K.map((k,i)=>({k,v:ax[i]})).sort((a,b)=>b.v-a.v);
  const top=order[0],sec=order[1];
- const calm=total<=15||top.v<25;
+ const calm=top.v<25;
  const T=calm?{t:'おだやかタイプ',d:'どの側面も低く、相手と対等に向き合えるタイプ。意見がぶつかっても、言葉で落ち着いて話し合えています。',a:'そのままで大丈夫。周りに困っている人がいたら、話を聞いてあげて。'}:AX[top.k];
  const subLine=!calm&&sec.v>=40&&top.v-sec.v<=15?`<p><b>${esc(AX[sec.k].t)}</b>の傾向も強めです。</p>`:'';
  const share=`モラハラ診断（${MN[mode]}編）モラハラ度 ${total}%｜${T.t}`;
@@ -234,6 +236,7 @@ function result(){
   <div class="meter"><i style="left:0%"></i></div>
   <div class="scale"><span>0%</span><span>100%</span></div>
   <p>${Lv.msg}</p>
+  <p class="note">5つの側面それぞれの点数を出して、いちばん強く出た側面を重く見て計算しています。</p>
   ${lie>=2?'<p class="warn">「一度もない」が多めでした。少しいい人に答えすぎているかも？ 実際のモラハラ度は、もう少し高い可能性があります。</p>':''}
  </section>
  <section class="card">
