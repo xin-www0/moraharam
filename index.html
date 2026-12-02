@@ -81,6 +81,11 @@ h3{font-size:18px;margin-top:4px}
 .radar .g{fill:none;stroke:var(--line)}
 .radar .p{fill:color-mix(in srgb,var(--acc) 28%,transparent);stroke:var(--acc);stroke-width:2.5}
 .warn{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--l2) 18%,transparent);font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(20,10,15,.6);display:grid;place-items:center;padding:16px;z-index:10}
+.ovc{background:var(--card);border-radius:20px;padding:16px;max-width:420px;width:100%;max-height:100%;overflow:auto}
+.ovc img{display:block;width:100%;border-radius:12px;border:1px solid var(--line)}
+.ovc p{font-size:14px;color:var(--sub);margin:10px 0 0;text-align:center}
+.cpbox{width:100%;margin-top:12px;padding:12px;border-radius:12px;border:2px solid var(--acc);font:16px "Noto Sans JP",sans-serif;background:var(--soft);color:var(--ink);resize:none}
 .hide{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -203,6 +208,55 @@ function question(){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
+const SITE='https://xin-www0.github.io/moraharam/';
+async function copyText(t){
+ try{await navigator.clipboard.writeText(t);return true}catch(e){}
+ try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}
+}
+const LC={'--l1':'#5a9a6e','--l2':'#d39a2c','--l3':'#d06a3a','--l4':'#b8343a'};
+function rr(g,x,y,w,h,r,col){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill()}
+async function drawImg(d){
+ try{await document.fonts.ready}catch(e){}
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const FJ='"Zen Maru Gothic","Noto Sans JP",sans-serif',ink='#2b2226',sub='#6d5e63',acc='#1f6f78';
+ g.fillStyle='#f2dbd2';g.fillRect(0,0,W,H);
+ g.fillStyle=ink;g.font=`700 60px ${FJ}`;g.fillText('モラハラ診断',80,120);
+ g.fillStyle=sub;g.font=`500 34px ${FJ}`;g.fillText(MN[mode]+'編の結果',80,175);
+ rr(g,50,220,980,1040,40,'#ffffff');
+ g.fillStyle=sub;g.font=`500 34px ${FJ}`;g.fillText('モラハラ度',110,310);
+ g.fillStyle=ink;g.font=`700 150px ${FJ}`;g.fillText(String(d.total),104,460);
+ const tw=g.measureText(String(d.total)).width;g.font=`700 60px ${FJ}`;g.fillText('%',114+tw,460);
+ g.font=`700 34px ${FJ}`;const lw=g.measureText(d.Lv.name).width+56;
+ rr(g,970-lw,370,lw,70,35,LC[d.Lv.c]);g.fillStyle='#fff';g.textAlign='center';g.fillText(d.Lv.name,970-lw/2,417);g.textAlign='left';
+ const gr=g.createLinearGradient(110,0,970,0);['#5a9a6e','#d39a2c','#d06a3a','#b8343a'].forEach((col,i)=>gr.addColorStop(i/3,col));
+ rr(g,110,505,860,22,11,gr);
+ const mx=110+860*d.total/100;g.beginPath();g.arc(mx,516,20,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=8;g.strokeStyle=ink;g.stroke();
+ rr(g,110,580,860,150,28,'#f2dbd2');
+ g.fillStyle=sub;g.font=`500 28px ${FJ}`;g.fillText('あなたのタイプ',150,635);
+ g.fillStyle=ink;g.font=`700 54px ${FJ}`;g.fillText(d.T.t,150,705);
+ const cx=540,cy=1015,R=160,n=K.length,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ const path=f=>{g.beginPath();K.forEach((_,i)=>{const[x,y]=pt(i,f(i));i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()};
+ g.strokeStyle='#e8d9d3';g.lineWidth=2;[.25,.5,.75,1].forEach(t=>{path(()=>R*t);g.stroke()});
+ K.forEach((_,i)=>{const[x,y]=pt(i,R);g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke()});
+ path(i=>Math.max(R*d.ax[i]/100,4));g.fillStyle='rgba(31,111,120,.28)';g.fill();g.strokeStyle=acc;g.lineWidth=5;g.stroke();
+ K.forEach((k,i)=>{const[x,y]=pt(i,R+34);g.textAlign=Math.abs(x-cx)<5?'center':x>cx?'left':'right';
+  const yy=i===0?y-34:y;g.fillStyle=ink;g.font=`500 28px ${FJ}`;g.fillText(AX[k].n,x,yy);g.fillStyle=acc;g.font=`700 32px ${FJ}`;g.fillText(d.ax[i]+'%',x,yy+38)});
+ g.textAlign='center';g.fillStyle=sub;g.font=`500 28px ${FJ}`;g.fillText(SITE.replace('https://',''),W/2,1315);
+ return c;
+}
+async function showImg(d){
+ const c=await drawImg(d);const url=c.toDataURL('image/png');
+ const ov=document.createElement('div');ov.className='ov';
+ ov.innerHTML=`<div class="ovc"><img alt="診断結果の画像"><p>画像を長押し（PCは右クリック）でも保存できます</p><div class="nav"><button class="btn ghost" id="cl">閉じる</button><button class="btn" id="sv">保存する</button></div></div>`;
+ ov.querySelector('img').src=url;document.body.appendChild(ov);
+ ov.onclick=e=>{if(e.target===ov)ov.remove()};
+ ov.querySelector('#cl').onclick=()=>ov.remove();
+ ov.querySelector('#sv').onclick=()=>c.toBlob(async b=>{
+  const f=new File([b],'moraharam-result.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='moraharam-result.png';document.body.appendChild(a);a.click();a.remove();
+ },'image/png');
+}
 function radar(vals){
  const cx=170,cy=150,R=95,n=K.length;
  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
@@ -228,7 +282,7 @@ function result(){
  const calm=top.v<25;
  const T=calm?{t:'おだやかタイプ',d:'どの側面も低く、相手と対等に向き合えるタイプ。意見がぶつかっても、言葉で落ち着いて話し合えています。',a:'そのままで大丈夫。周りに困っている人がいたら、話を聞いてあげて。'}:AX[top.k];
  const subLine=!calm&&sec.v>=40&&top.v-sec.v<=15?`<p><b>${esc(AX[sec.k].t)}</b>の傾向も強めです。</p>`:'';
- const share=`モラハラ診断（${MN[mode]}編）モラハラ度 ${total}%｜${T.t}`;
+ const share=`モラハラ診断（${MN[mode]}編）\nモラハラ度 ${total}%｜${T.t}\n${SITE}`;
  app.innerHTML=`<section class="card res">
   <p class="lead" style="margin:0 0 4px">${MN[mode]}編・あなたのモラハラ度は…</p>
   <div class="score">${total}<small> %</small></div>
@@ -246,7 +300,8 @@ function result(){
   <h3>5つの側面</h3>
   ${radar(ax)}
   <div class="cats" style="margin-top:12px">${order.map(o=>`<div class="cat"><div class="row"><b>${esc(AX[o.k].n)}</b><span>${o.v}%</span></div><div class="bar"><i style="width:0%" data-w="${o.v}"></i></div></div>`).join('')}</div>
-  <div class="nav"><button class="btn ghost" id="again">もう一度やる</button><button class="btn" id="copy">結果をコピー</button></div>
+  <div class="nav"><button class="btn ghost" id="again">もう一度やる</button><button class="btn ghost" id="copy">結果をコピー</button><button class="btn" id="img">画像で保存</button></div>
+  <div id="cpwrap"></div>
  </section>`;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   app.querySelector('.meter i').style.left=total+'%';
@@ -254,7 +309,13 @@ function result(){
  }));
  document.getElementById('again').onclick=start;
  const cp=document.getElementById('copy');
- cp.onclick=async()=>{try{await navigator.clipboard.writeText(share);cp.textContent='コピーしました'}catch(e){cp.textContent=share}};
+ cp.onclick=async()=>{
+  if(await copyText(share)){cp.textContent='コピーしました！';setTimeout(()=>cp.textContent='結果をコピー',1800);return}
+  const w=document.getElementById('cpwrap');
+  w.innerHTML='<textarea class="cpbox" rows="3" readonly></textarea><p class="note">自動でコピーできなかったので、ここを長押ししてコピーしてね。</p>';
+  const ta=w.querySelector('textarea');ta.value=share;ta.focus();ta.select();
+ };
+ document.getElementById('img').onclick=()=>showImg({total,Lv,T,ax});
  window.scrollTo({top:0,behavior:'smooth'});
 }
 start();
