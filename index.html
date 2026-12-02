@@ -76,7 +76,7 @@ h3{font-size:18px;margin-top:4px}
 .type small{color:var(--sub);font-size:13px}
 .type h3{font-size:clamp(22px,5vw,28px);margin:2px 0 6px}
 .type p{margin:6px 0 0}
-.radar{display:block;width:100%;max-width:340px;height:auto;margin:6px auto 0}
+.radar{display:block;width:100%;max-width:400px;overflow:visible;height:auto;margin:6px auto 0}
 .radar text{font:13px "Noto Sans JP",sans-serif;fill:var(--ink)}
 .radar .g{fill:none;stroke:var(--line)}
 .radar .p{fill:color-mix(in srgb,var(--acc) 28%,transparent);stroke:var(--acc);stroke-width:2.5}
@@ -265,7 +265,7 @@ function radar(vals){
  g+=K.map((_,i)=>{const[x,y]=pt(i,R);return`<line class="g" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`}).join('');
  g+=`<polygon class="p" points="${poly(i=>Math.max(R*vals[i]/100,3))}"/>`;
  g+=K.map((k,i)=>{const[x,y]=pt(i,R+22);const anc=Math.abs(x-cx)<5?'middle':x>cx?'start':'end';return`<text x="${x}" y="${y+4}" text-anchor="${anc}">${AX[k].n}</text>`}).join('');
- return`<svg class="radar" viewBox="0 0 340 290" role="img" aria-label="5つの側面のレーダーチャート">${g}</svg>`;
+ return`<svg class="radar" viewBox="-36 0 412 290" role="img" aria-label="5つの側面のレーダーチャート">${g}</svg>`;
 }
 
 function result(){
