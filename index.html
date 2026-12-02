@@ -275,7 +275,7 @@ function result(){
  const ax=K.map(k=>Math.round(sum[k]/mx[k]*100));
  // 側面ごとの％を先に出し、いちばん強い側面を重く見る（偏ったモラハラも見逃さない）
  const mean=ax.reduce((a,b)=>a+b,0)/ax.length;
- const total=Math.round(0.65*Math.max(...ax)+0.35*mean);
+ const total=Math.round(0.8*Math.max(...ax)+0.2*mean);
  const Lv=LV.find(l=>total<=l.max);
  const order=K.map((k,i)=>({k,v:ax[i]})).sort((a,b)=>b.v-a.v);
  const top=order[0],sec=order[1];
